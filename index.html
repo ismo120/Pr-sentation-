@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPHA — Service de Protection des Hautes Autorités</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0a0e1a;
+    --navy-mid: #111827;
+    --navy-light: #1c2740;
+    --gold: #b8972a;
+    --gold-light: #d4af52;
+    --gold-pale: #e8d08a;
+    --silver: #c8cdd6;
+    --white: #f2f4f7;
+    --text-muted: #7a8499;
+    --border: rgba(184,151,42,0.25);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(184,151,42,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 80% at 80% 100%, rgba(184,151,42,0.06) 0%, transparent 60%),
+      linear-gradient(180deg, var(--navy) 0%, #0d1220 100%);
+    z-index: -1;
+  }
+
+  .emblem {
+    width: 110px; height: 110px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2.5rem;
+    position: relative;
+    animation: pulseRing 4s ease-in-out infinite;
+  }
+  .emblem::before {
+    content: '';
+    position: absolute; inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,151,42,0.35);
+  }
+  .emblem svg { width: 52px; height: 52px; fill: var(--gold); }
+
+  @keyframes pulseRing {
+    0%,100% { box-shadow: 0 0 0 0 rgba(184,151,42,0); }
+    50%      { box-shadow: 0 0 0 14px rgba(184,151,42,0.08); }
+  }
+
+  .overline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.3s forwards;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .acronym-badge {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.4rem 1.4rem;
+    border: 1px solid var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-pale);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .header-divider {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2.5rem auto;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+  }
+
+  .header-tagline {
+    max-width: 640px;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--silver);
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.1s forwards;
+  }
+
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 1s 1.5s forwards;
+  }
+  .scroll-indicator span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%,100% { transform: scaleY(0.4); opacity: 0.5; }
+    50%      { transform: scaleY(1);   opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; max-width: 60px; height: 1px;
+    background: var(--gold); opacity: 0.4;
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+  h2 em { font-style: italic; color: var(--gold-light); }
+
+  p { color: var(--silver); font-size: 1rem; margin-bottom: 1.25rem; line-height: 1.85; }
+
+  /* ── SEPARATOR ── */
+  .sep {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+    margin: 0 auto;
+  }
+
+  /* ── MISSION CARDS ── */
+  .mission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    padding: 2.25rem 2rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+  .card:hover { border-color: rgba(184,151,42,0.55); transform: translateY(-3px); }
+  .card:hover::before { height: 100%; }
+
+  .card-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; font-weight: 300;
+    color: rgba(184,151,42,0.2);
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-pale);
+    margin-bottom: 0.75rem;
+  }
+  .card p { font-size: 0.92rem; margin: 0; }
+
+  /* ── VALEURS ── */
+  .values-row {
+    display: flex; flex-wrap: wrap; gap: 1px;
+    margin-top: 3rem;
+    border: 1px solid var(--border);
+  }
+  .value-item {
+    flex: 1; min-width: 180px;
+    padding: 2rem 1.75rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .value-item:last-child { border-right: none; }
+  .value-icon {
+    font-size: 1.6rem; margin-bottom: 0.75rem; display: block;
+  }
+  .value-item h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .value-item p { font-size: 0.88rem; margin: 0; }
+
+  /* ── PROFIL ── */
+  .profile-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+  @media(max-width: 700px) {
+    .profile-block { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  .profile-list { list-style: none; }
+  .profile-list li {
+    font-size: 0.95rem; color: var(--silver);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(184,151,42,0.12);
+    display: flex; align-items: flex-start; gap: 0.75rem;
+  }
+  .profile-list li::before {
+    content: '—';
+    color: var(--gold); flex-shrink: 0; margin-top: 0.05rem;
+  }
+
+  /* ── STAT STRIP ── */
+  .stat-strip {
+    display: flex; flex-wrap: wrap;
+    border: 1px solid var(--border);
+    margin: 4rem 0 0;
+  }
+  .stat {
+    flex: 1; min-width: 160px;
+    padding: 2.25rem 2rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; font-weight: 300;
+    color: var(--gold);
+    display: block; line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+
+  /* ── CITATION ── */
+  .citation-block {
+    background: linear-gradient(135deg, rgba(184,151,42,0.06), rgba(184,151,42,0.02));
+    border-left: 3px solid var(--gold);
+    padding: 2.5rem 3rem;
+    margin: 4rem 0;
+    position: relative;
+  }
+  .citation-block::before {
+    content: '\201C';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem; font-weight: 300;
+    color: rgba(184,151,42,0.12);
+    position: absolute; top: -1rem; left: 1.5rem;
+    line-height: 1;
+  }
+  .citation-block blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 300;
+    font-style: italic;
+    color: var(--white); line-height: 1.6;
+    position: relative; z-index: 1;
+  }
+  .citation-source {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold);
+    margin-top: 1.25rem; display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300;
+    color: var(--gold-pale); letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .footer-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+  footer p {
+    font-size: 0.8rem; color: var(--text-muted);
+    line-height: 1.6; max-width: 600px; margin: 0 auto;
+  }
+  .confidential-stamp {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.35rem 1.2rem;
+    border: 1px solid rgba(184,151,42,0.3);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="emblem">
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shield icon -->
+      <path d="M32 4 L54 14 L54 34 C54 47 43 56 32 60 C21 56 10 47 10 34 L10 14 Z" 
+            fill="none" stroke-width="2" stroke="currentColor" 
+            style="fill:none;stroke:#b8972a;stroke-width:2"/>
+      <path d="M32 12 L48 19.5 L48 33 C48 43 40 50 32 53 C24 50 16 43 16 33 L16 19.5 Z" 
+            fill="rgba(184,151,42,0.15)"/>
+      <path d="M24 32 L29 37 L40 26" fill="none" 
+            style="fill:none;stroke:#b8972a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"/>
+    </svg>
+  </div>
+
+  <p class="overline">République — Service Officiel</p>
+
+  <h1>Service de Protection<br/>des <em>Hautes Autorités</em></h1>
+
+  <span class="acronym-badge">S · P · H · A</span>
+
+  <div class="header-divider"></div>
+
+  <p class="header-tagline">
+    Garant institutionnel de la sûreté des plus hautes fonctions de l'État, 
+    le SPHA exerce sa mission avec rigueur, discrétion et un dévouement 
+    absolu au service de la Nation.
+  </p>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Découvrir</span>
+  </div>
+</header>
+
+<div class="sep"></div>
+
+<!-- ══════════ PRÉSENTATION GÉNÉRALE ══════════ -->
+<section id="presentation">
+  <p class="section-label">01 · Présentation</p>
+  <h2>Une institution au service<br/>de la <em>souveraineté de l'État</em></h2>
+
+  <p>
+    Le Service de Protection des Hautes Autorités (SPHA) est un service spécialisé placé sous 
+    l'autorité directe du Gouvernement, dont la vocation première est d'assurer la protection 
+    physique, opérationnelle et institutionnelle des plus hautes personnalités de l'État. 
+    Héritier d'une tradition de rigueur et d'excellence, il représente l'une des composantes 
+    les plus stratégiques du dispositif sécuritaire national.
+  </p>
+  <p>
+    Institué pour répondre aux exigences croissantes de sécurité imposées par l'environnement 
+    géopolitique contemporain, le SPHA articule ses missions autour d'une doctrine de protection 
+    intégrée, conjuguant renseignement opérationnel, sécurité rapprochée, analyse de menaces 
+    et coordination interministérielle. Sa structure alliant expertise technique et capacités 
+    humaines d'élite en fait un service de référence au niveau national et international.
+  </p>
+  <p>
+    Agissant dans la plus grande discrétion, le SPHA veille en permanence à la continuité des 
+    fonctions constitutionnelles et à la préservation de l'intégrité des institutions 
+    républicaines. Son action, invisible par essence, constitue néanmoins un pilier fondamental 
+    de la stabilité de l'État.
+  </p>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ MISSIONS ══════════ -->
+<section id="missions">
+  <p class="section-label">02 · Missions</p>
+  <h2>Des <em>missions d'exception</em><br/>au cœur de la République</h2>
+
+  <p>
+    Les missions confiées au SPHA s'inscrivent dans un cadre légal précis et couvrent 
+    l'ensemble des dimensions de la protection institutionnelle, depuis l'anticipation 
+    stratégique des risques jusqu'à la conduite des opérations de sécurité sur le terrain.
+  </p>
+
+  <div class="mission-grid">
+    <div class="card">
+      <div class="card-num">01</div>
+      <h3>Protection Rapprochée</h3>
+      <p>Assurer en permanence la sécurité physique des hautes personnalités de l'État dans 
+      leurs déplacements officiels, en territoire national comme à l'étranger, par un 
+      dispositif de protection rapprochée hautement qualifié.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <h3>Renseignement & Anticipation</h3>
+      <p>Collecter, analyser et exploiter le renseignement opérationnel afin d'identifier 
+      toute menace potentielle, d'évaluer les niveaux de risques et de concevoir des 
+      contre-mesures adaptées et proportionnées.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <h3>Sécurisation des Sites</h3>
+      <p>Garantir la sûreté des résidences officielles, des lieux de travail et des sites 
+      accueillant des événements protocolaires, en mettant en œuvre des dispositifs de 
+      contrôle d'accès et de surveillance avancée.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">04</div>
+      <h3>Coordination Interministérielle</h3>
+      <p>Assurer la liaison opérationnelle avec l'ensemble des services de l'État, des forces 
+      de l'ordre et des partenaires étrangers, garantissant une réponse coordonnée et efficace 
+      face à toute situation de crise.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">05</div>
+      <h3>Planification Opérationnelle</h3>
+      <p>Concevoir et mettre en œuvre des plans de sécurité complets pour chaque déplacement 
+      et événement, intégrant les contraintes protocolaires, diplomatiques et tactiques 
+      dans une approche globale et cohérente.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">06</div>
+      <h3>Gestion de Crise</h3>
+      <p>Activer et piloter les procédures d'urgence en cas d'incident, en coordonnant 
+      l'ensemble des ressources disponibles pour garantir la mise en sécurité immédiate 
+      des personnalités protégées et la continuité de l'État.</p>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ CITATION ══════════ -->
+<section style="padding-top: 2rem; padding-bottom: 2rem;">
+  <div class="citation-block">
+    <blockquote>
+      La protection des Hautes Autorités de l'État n'est pas seulement une obligation 
+      opérationnelle — elle est la condition sine qua non de l'exercice libre et souverain 
+      du pouvoir républicain.
+    </blockquote>
+    <span class="citation-source">Doctrine d'emploi — Service de Protection des Hautes Autorités</span>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ VALEURS ══════════ -->
+<section id="valeurs">
+  <p class="section-label">03 · Valeurs Fondatrices</p>
+  <h2>Une <em>éthique d'exception</em><br/>au service de la Nation</h2>
+
+  <p>
+    L'identité du SPHA repose sur un corpus de valeurs indissociables qui orientent chaque 
+    décision, chaque comportement et chaque engagement de ses membres. Ces principes 
+    fondateurs constituent le ciment d'une culture institutionnelle unique.
+  </p>
+
+  <div class="values-row">
+    <div class="value-item">
+      <span class="value-icon">⚖</span>
+      <h4>Intégrité</h4>
+      <p>L'irréprochabilité morale et éthique est la première exigence imposée à tout 
+      personnel du SPHA, sans compromis ni exception.</p>
+    </div>
+    <div class="value-item">
+      <span class="value-icon">🔒</span>
+      <h4>Discrétion</h4>
+      <p>Le secret professionnel absolu constitue une obligation statutaire fondamentale, 
+      garante de l'efficacité opérationnelle du service.</p>
+    </div>
+    <div class="value-item">
+      <span class="value-icon">⚡</span>
+      <h4>Excellence</h4>
+      <p>L'entraînement continu et la recherche permanente de la performance garantissent 
+      un niveau d'intervention parmi les plus élevés au monde.</p>
+    </div>
+    <div class="value-item">
+      <span class="value-icon">🛡</span>
+      <h4>Loyauté</h4>
+      <p>Le dévouement total à la mission et aux institutions de la République transcende 
+      toute considération personnelle.</p>
+    </div>
+    <div class="value-item">
+      <span class="value-icon">🎯</span>
+      <h4>Réactivité</h4>
+      <p>La capacité à agir avec efficacité et sang-froid dans les situations les plus 
+      critiques distingue le SPHA comme service d'élite.</p>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ PROFIL ══════════ -->
+<section id="profil">
+  <p class="section-label">04 · Profil des Agents</p>
+  <h2>Des <em>professionnels d'élite</em><br/>sélectionnés avec rigueur</h2>
+
+  <div class="profile-block">
+    <div>
+      <p>
+        Les agents du SPHA sont sélectionnés selon des critères de recrutement parmi les 
+        plus exigeants en vigueur dans les services de l'État. Le processus de sélection 
+        évalue de manière approfondie les aptitudes physiques, intellectuelles, psychologiques 
+        et morales des candidats, afin de ne retenir que les profils les plus aptes à exercer 
+        des responsabilités d'une telle sensibilité.
+      </p>
+      <p>
+        Chaque agent est soumis à un programme de formation initiale intensive, suivi de 
+        sessions de perfectionnement régulières couvrant les techniques de protection 
+        rapprochée, la conduite opérationnelle, le renseignement, les premiers secours 
+        tactiques et la gestion de crise. La maîtrise de plusieurs langues étrangères 
+        est fortement valorisée dans un contexte de missions internationales croissantes.
+      </p>
+    </div>
+    <div>
+      <ul class="profile-list">
+        <li>Enquête d'habilitation au niveau de classification le plus élevé</li>
+        <li>Tests physiques et psychotechniques de niveau supérieur</li>
+        <li>Formation aux techniques de protection rapprochée certifiée</li>
+        <li>Maîtrise des armements de service et techniques d'intervention</li>
+        <li>Expertise en analyse et gestion des situations de crise</li>
+        <li>Compétences avancées en conduite sécurisée et évitement</li>
+        <li>Formation aux premiers secours et médecine de combat</li>
+        <li>Aptitude au travail en milieu international et multiculturel</li>
+        <li>Recyclage et évaluation continue des compétences opérationnelles</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat">
+      <span class="stat-num">24/7</span>
+      <span class="stat-label">Dispositif permanent</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100%</span>
+      <span class="stat-label">Taux de disponibilité opérationnelle</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">Elite</span>
+      <span class="stat-label">Niveau de qualification</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">&#8203;∞</span>
+      <span class="stat-label">Engagement sans limite</span>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ CADRE JURIDIQUE ══════════ -->
+<section id="cadre">
+  <p class="section-label">05 · Cadre Institutionnel</p>
+  <h2>Un service ancré dans<br/>l'<em>ordre juridique de l'État</em></h2>
+
+  <p>
+    Le SPHA exerce ses attributions dans un cadre juridique et institutionnel rigoureusement 
+    défini, garantissant la légitimité et la légalité de l'ensemble de ses interventions. 
+    Ses missions, son organisation et ses prérogatives s'inscrivent dans les textes 
+    législatifs et réglementaires applicables aux services spécialisés de l'État, dans 
+    le plein respect des libertés publiques et des droits fondamentaux.
+  </p>
+  <p>
+    Le service est placé sous la tutelle directe des autorités gouvernementales compétentes 
+    et rend compte de son action dans le cadre des mécanismes de contrôle institutionnel 
+    prévus par la loi. Cette transparence hiérarchique garantit la pleine responsabilité 
+    démocratique du service, tout en préservant la confidentialité opérationnelle 
+    indispensable à l'efficacité de ses missions.
+  </p>
+  <p>
+    Les personnels du SPHA sont soumis à des obligations statutaires spécifiques, 
+    incluant notamment l'obligation de réserve, le secret professionnel renforcé, 
+    et une éthique de service irréprochable, conditions sine qua non de la confiance 
+    que leur accordent les institutions et les personnalités qu'ils ont la charge de protéger.
+  </p>
+</section>
+
+<div class="sep"></div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-logo">S · P · H · A</div>
+  <div class="footer-sub">Service de Protection des Hautes Autorités</div>
+  <p>
+    Ce document constitue une présentation officielle du Service de Protection des Hautes 
+    Autorités. Toute reproduction, diffusion ou communication, même partielle, est soumise 
+    à autorisation préalable expresse des autorités compétentes.
+  </p>
+  <div class="confidential-stamp">Document Officiel — Usage Réglementé</div>
+</footer>
+
+</body>
+</html>
